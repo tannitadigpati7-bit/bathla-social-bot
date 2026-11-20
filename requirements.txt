@@ -1,0 +1,8 @@
+anthropic>=0.40
+requests>=2.31
+PyYAML>=6.0
+pytrends>=4.9
+google-api-python-client>=2.100
+google-auth>=2.23
+google-auth-oauthlib>=1.1
+pytest>=8.0

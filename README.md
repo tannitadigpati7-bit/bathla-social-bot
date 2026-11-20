@@ -1,62 +1,65 @@
-# Bathla Social Media Bot
+# Bathla social media bot (v1)
 
-A bot that researches social media trends for Bathla Aluminium, so the brand page stays active and visible. Brand awareness is the main aim; conversions are a bonus.
+Collects social and search trends every day, rates them for Bathla, emails a weekly report in one thread
+with a shared Google Sheet, and drafts a monthly content plan for approval. Nothing posts by itself.
 
-Status: planning/notes stage. The actual bot code (built and unit-tested in a prior session, delivered as `bathla-social-bot.zip`) has not been pushed here yet — this repo currently holds only the project notes. Code will be added as it's recovered or rebuilt.
+```
+daily   collect (X, Google Trends, YouTube, idea scout) -> Claude rates each item -> Supabase
+weekly  summary -> Google Sheet (Summary, Trends, Ideas, Archive) -> reply in the same email thread
+monthly plan for next month (70/20/10 pillars) -> "Content plan" tab -> email to the approver
+```
 
-## What was decided
+Instagram hashtags and competitor tracking are phase 2, after Meta approves the app.
+The "Competitors" and "Our performance" tabs say so until then.
 
-- **Sources (v1):** X, Google Trends, YouTube, plus an "idea scout" that looks for creative or unusual ladder, home and DIY content from any brand or creator, not only competitors.
-- **Left out of v1:** Facebook. Instagram trends wait for Meta App Review (phase 2).
-- **Report:** a Google Sheet, shared view-only with the Bathla domain, not "anyone with the link".
-- **Email:** a weekly email to the boss, sent as a reply in the same thread (one thread per month), so it works while the owner is out of office.
-- **Content plan:** drafted monthly with a 70/20/10 split (Education / Solution / Culture). A person approves it before anything is posted.
-- **Posting:** done later by Instinct (the WhatsApp agent that posts images to Instagram). Not connected yet.
-- **Hosting:** GitHub Actions on a schedule, with Supabase for storage. Not Render, not n8n.
+## Set up (about 30 minutes)
 
-## How it runs (IST)
+1. **GitHub.** Create a private repository and push this folder. Keep it private.
+2. **Supabase.** New project, open the SQL editor, run `supabase_schema.sql`.
+   Copy the project URL and the `service_role` key.
+3. **Google.** In Google Cloud Console enable the Gmail, Sheets and Drive APIs. Create an OAuth client of type
+   *Desktop app*, set the consent screen to **Internal**, download `client_secret.json` into `scripts/`, then run
+   `pip install -r requirements.txt` and `python scripts/get_google_token.py`. Sign in with the account that
+   sends the email and owns the Sheet. It prints three values.
+4. **Keys.** Anthropic API key (own key, with a monthly spend limit in the Console), X bearer token (with a small
+   prepaid balance), YouTube Data API key.
+5. **GitHub secrets** (Settings > Secrets and variables > Actions): `ANTHROPIC_API_KEY`, `X_BEARER_TOKEN`,
+   `YOUTUBE_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+   `GOOGLE_REFRESH_TOKEN`, `REPORT_TO` (manager's email), `ALERT_EMAIL` (yours), `APPROVER_EMAIL` (who approves plans).
+6. **config.yaml.** Set `sharing.domain` to the Bathla Google Workspace domain, add your hashtags and keywords,
+   and add this year's lunar festivals under `planning.occasions`.
+7. **Test.** Actions tab > run *Daily collect*, then *Weekly report*, by hand. Check the Sheet and the email.
 
-| Job | When | What it does |
-|---|---|---|
-| daily | 07:00 | collect trends, Claude scores each for Bathla relevance, save to Supabase |
-| weekly | Mon 09:00 | summary into the Sheet, reply in the same email thread |
-| monthly | 25th, 09:00 | draft next month's plan, email the approver |
+Schedules (IST): daily 07:00, weekly Monday 09:00, monthly plan on the 25th at 09:00.
 
-## Safeguards
+## Run locally
 
-- Every link comes from a collector or a real search result. Made-up links are dropped.
-- The 70/20/10 mix is set in code, not by the model.
-- A failing source is skipped and named in the report. Crashes email the builder, not the boss.
-- Caps on X reads per day, web searches per run and items scored per run.
-- Sheet text is written as plain text, and email HTML is escaped.
+```
+cp .env.example .env        # fill in the keys
+python -m bathla_bot daily --dry-run      # prints results, writes nothing
+python -m bathla_bot weekly --dry-run     # prints the email text
+python -m bathla_bot monthly --dry-run --month 2026-12
+pytest                                    # 30 tests, no keys needed
+```
 
-## Cost (monthly, approx.)
+## What protects you from bad output
 
-| Item | ₹ |
-|---|---|
-| Claude API (separate from the Claude membership) | 1,900 – 5,700 |
-| X API (pay per use) | 950 – 1,900 |
-| GitHub Actions, Supabase, Google, YouTube | free |
-| **Total** | **2,900 – 7,600** |
+- Every URL comes from a collector or from a real web search result. The model never supplies links for trends,
+  and idea-scout items whose URL was not in the actual search results are dropped.
+- Pillar mix is assigned in code, not by the model, so the 70/20/10 split always holds.
+- Scraped text is written to the Sheet as plain text and HTML-escaped in the email.
+- Hard caps: X reads per day, web searches per run, items scored per run (all in `config.yaml`).
+- A source that fails is skipped and named in the report. A failed run emails `ALERT_EMAIL`, not management.
+- Items are scored once. Re-seen items are not paid for again.
 
-## Known limits
+## Known limits and things to check on the first live run
 
-- Google Trends uses `pytrends`, which is unofficial and may break.
-- Workspace admin policy may block domain-only sharing. The bot logs a warning, and the link then has to be shared by hand.
-- GitHub scheduled runs can start a few minutes late.
-
-## Not built yet (phase 2 and 3)
-
-- Instagram hashtag and Business Discovery collectors (after Meta approval).
-- Competitor and own-account insights tabs.
-- Hand-off of approved plan items to Instinct for posting.
-
-## Setup checklist (once code lands)
-
-1. Supabase: new project, run `supabase_schema.sql`.
-2. Google Cloud: enable Gmail, Sheets and Drive APIs. Create a Desktop OAuth client with the consent screen set to **Internal**. Run `scripts/get_google_token.py` once.
-3. Get keys: Anthropic API (with a spend limit), X bearer token (with credit), YouTube Data API.
-4. Add GitHub secrets: `ANTHROPIC_API_KEY`, `X_BEARER_TOKEN`, `YOUTUBE_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `REPORT_TO`, `ALERT_EMAIL`, `APPROVER_EMAIL`.
-5. Edit `config.yaml`: set `sharing.domain` and add festival dates.
-6. Run the daily and weekly workflows by hand and check the Sheet and email.
-7. Start the Meta App Review for Instagram.
+- Written and unit-tested here, but **not run against the live APIs** (no keys in the build environment).
+  Expect to fix small things on the first real run, most likely the X response fields and the Gmail scopes.
+- Google Trends uses `pytrends`, an unofficial library. If it breaks, the report says so and carries on.
+- The Sheet is created on the first weekly run. If domain sharing is blocked by Workspace admin policy,
+  the bot logs a warning and you share the link manually.
+- GitHub scheduled runs can start a few minutes late. Do not use a public repository, GitHub pauses scheduled
+  workflows on inactive public repos.
+- Web search tool version is `web_search_20250305`. Set the `WEB_SEARCH_TOOL` variable to change it.
+- Phase 2 (Instagram hashtags, competitors, own insights) and phase 3 (hand-off to Instinct) are not built yet.

@@ -1,0 +1,37 @@
+name: Monthly content plan
+
+on:
+  schedule:
+    - cron: "30 3 25 * *"  # 09:00 IST on the 25th, plans the next month
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Month to plan as YYYY-MM, or 'next'"
+        default: "next"
+
+concurrency:
+  group: bathla-bot-monthly
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m bathla_bot monthly --month "$MONTH_INPUT"
+        env:
+          MONTH_INPUT: ${{ github.event.inputs.month || 'next' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          APPROVER_EMAIL: ${{ secrets.APPROVER_EMAIL }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}

@@ -1,0 +1,6 @@
+.env
+*.db
+__pycache__/
+.pytest_cache/
+token.json
+client_secret*.json

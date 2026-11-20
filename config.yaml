@@ -1,0 +1,69 @@
+# Edit this file to steer the bot. No code changes needed.
+
+brand:
+  name: Bathla Aluminium
+  # Short context the scorer and planner read every run.
+  about: >
+    Indian manufacturer of aluminium household products, led by the Ascend 6-step ladder.
+    Social media goal is brand awareness first. Sales are a bonus.
+  voice: >
+    Warm, a little funny, relatable "Indian adulting" tone. Campaign ideas can be product-invisible
+    when the emotion or the joke is strong. Plain words, no hype.
+  languages: [English]
+
+pillars:            # target share of posts; must add up to 100
+  education: 70
+  solution: 20
+  culture: 10
+
+scoring:
+  min_relevance_for_report: 50
+  batch_size: 25
+  max_items_scored_per_run: 80
+
+x:
+  woeid: 23424848            # India
+  max_reads_per_day: 100     # hard cap on post reads (cost control)
+  queries:
+    - "aluminium ladder"
+    - "home organisation india"
+    - "diy home hacks india"
+
+google_trends:
+  geo: IN
+  keywords: ["ladder", "home organisation", "storage ideas", "cleaning hacks", "diwali cleaning"]
+  max_items: 20
+
+youtube:
+  region: IN
+  queries:
+    - "ladder home hacks"
+    - "home organisation india"
+    - "creative ladder ideas"
+  max_results_per_query: 8
+
+idea_scout:
+  max_web_searches: 6        # hard cap per run (cost control)
+  focus: >
+    Creative or unexpected content about ladders, home organisation, DIY, storage and everyday home life,
+    from any brand or creator in any industry, not only ladder competitors.
+
+planning:
+  post_days: [Mon, Wed, Fri, Sat]
+  formats: [reel, carousel, static, story]
+  trend_lookback_days: 30
+  # Fixed-date occasions only. Add lunar festivals (Diwali, Holi, Raksha Bandhan...) with their dates each year.
+  occasions:
+    - {date: "12-25", name: "Christmas"}
+    - {date: "01-01", name: "New Year"}
+    - {date: "01-26", name: "Republic Day"}
+    - {date: "03-08", name: "Women's Day"}
+    - {date: "08-15", name: "Independence Day"}
+
+sharing:
+  # Google Workspace domain that gets view-only access to the Sheet. Leave empty to share manually.
+  domain: ""
+
+email:
+  weekly_subject: "Bathla social media: weekly report"
+  sender_name: "Bathla social media bot"
