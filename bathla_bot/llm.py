@@ -2,9 +2,24 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any
 
 from .config import env
+
+RETRY_STATUS = {429, 500, 503}  # Gemini free tier: transient overload/rate-limit, worth one retry
+
+
+def _with_retry(call, attempts: int = 3) -> Any:
+    for i in range(attempts):
+        try:
+            return call()
+        except Exception as e:
+            code = getattr(e, "code", None) or getattr(e, "status_code", None)
+            if code not in RETRY_STATUS or i == attempts - 1:
+                raise
+            time.sleep(2 ** i)  # 1s, 2s
+
 
 def parse_json(text: str) -> Any:
     """Pull the first JSON object or array out of a model reply, tolerating code fences and chatter."""
@@ -46,9 +61,9 @@ class LLM:
     def json_call(self, system: str, user: str, model: str | None = None, max_tokens: int = 4000) -> Any:
         from google.genai import types
 
-        resp = self.client.models.generate_content(
+        resp = _with_retry(lambda: self.client.models.generate_content(
             model=model or self.fast, contents=user,
-            config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens))
+            config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens)))
         self._track(resp)
         return parse_json(resp.text or "")
 
@@ -57,11 +72,11 @@ class LLM:
         """Run a request with Gemini's Google Search grounding tool. Returns (text, set of URLs it really returned)."""
         from google.genai import types
 
-        resp = self.client.models.generate_content(
+        resp = _with_retry(lambda: self.client.models.generate_content(
             model=model or self.smart, contents=user,
             config=types.GenerateContentConfig(
                 system_instruction=system, max_output_tokens=max_tokens,
-                tools=[types.Tool(google_search=types.GoogleSearch())]))
+                tools=[types.Tool(google_search=types.GoogleSearch())])))
         self._track(resp, searched=True)
         urls: set[str] = set()
         meta = getattr(resp.candidates[0], "grounding_metadata", None) if resp.candidates else None
