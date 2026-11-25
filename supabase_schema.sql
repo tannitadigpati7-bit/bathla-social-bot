@@ -30,3 +30,7 @@ create table if not exists plans (
 alter table items enable row level security;
 alter table kv enable row level security;
 alter table plans enable row level security;
+
+-- RLS blocks every role by default; the service_role key still needs an explicit grant to read/write.
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
