@@ -1,4 +1,4 @@
-anthropic>=0.40
+google-genai>=0.3
 requests>=2.31
 PyYAML>=6.0
 pytrends>=4.9
