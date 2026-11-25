@@ -30,8 +30,8 @@ class LLM:
 
             client = genai.Client(api_key=env("GEMINI_API_KEY", required=True))
         self.client = client
-        self.fast = env("GEMINI_MODEL_FAST", "gemini-2.0-flash")
-        self.smart = env("GEMINI_MODEL_SMART", "gemini-2.0-flash")
+        self.fast = env("GEMINI_MODEL_FAST", "gemini-3.8-flash")
+        self.smart = env("GEMINI_MODEL_SMART", "gemini-3.8-flash")
         self.usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "web_searches": 0}
 
     def _track(self, resp: Any, searched: bool = False) -> None:
