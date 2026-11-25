@@ -10,7 +10,7 @@ from .config import env
 RETRY_STATUS = {429, 500, 503}  # Gemini free tier: transient overload/rate-limit, worth one retry
 
 
-def _with_retry(call, attempts: int = 3) -> Any:
+def _with_retry(call, attempts: int = 5) -> Any:
     for i in range(attempts):
         try:
             return call()
@@ -18,7 +18,7 @@ def _with_retry(call, attempts: int = 3) -> Any:
             code = getattr(e, "code", None) or getattr(e, "status_code", None)
             if code not in RETRY_STATUS or i == attempts - 1:
                 raise
-            time.sleep(2 ** i)  # 1s, 2s
+            time.sleep(min(2 ** i, 20))  # 1s, 2s, 4s, 8s
 
 
 def parse_json(text: str) -> Any:
