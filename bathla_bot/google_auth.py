@@ -7,6 +7,7 @@ SCOPES = [
     "https://www.googleapis.com/auth/gmail.metadata",
     "https://www.googleapis.com/auth/spreadsheets",
     "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/drive.readonly",  # read existing product photos for image generation
 ]
 
 
