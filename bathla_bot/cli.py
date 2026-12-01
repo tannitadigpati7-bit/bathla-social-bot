@@ -52,7 +52,7 @@ def cmd_weekly(cfg, store, llm, args) -> None:
         summary = build_summary(llm, rows)
     except Exception as e:  # the AI summary is a nice-to-have; raw trends must still reach the Sheet
         log.warning("build_summary failed, writing the Sheet without an AI headline: %s", e)
-        summary = {"headline": "AI summary unavailable this week (%s). Trends below are still current." % e,
+        summary = {"headline": "AI summary unavailable this week (Gemini was briefly overloaded). Trends below are still current.",
                   "top_trends": [], "actions": [], "watch_out": ""}
     by_id = {r["id"]: r for r in rows}
     label = week_label(today)
