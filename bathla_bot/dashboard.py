@@ -75,7 +75,9 @@ def render(store, cfg: dict) -> str:
     latest = store.get_kv("latest_summary") or {}
     week_label = latest.get("week", "")
     summary = latest.get("summary", {}) or {}
-    headline = summary.get("headline", "No summary yet - the weekly job hasn't run successfully this week.")
+    headline = summary.get("headline") or ""
+    headline_html = ('<div class="headline"><div class="eyebrow">Headline</div><p>%s</p></div>' % esc(headline)
+                     ) if headline else ""
     actions = summary.get("actions", [])
     watch_out = summary.get("watch_out", "")
 
@@ -103,7 +105,7 @@ def render(store, cfg: dict) -> str:
     return Template(TEMPLATE).substitute({
         "gen_time": esc(gen_time),
         "week_label": esc(week_label or "this week"),
-        "headline": esc(headline),
+        "headline_html": headline_html,
         "stat_items": _stat(len(items), "items this week"),
         "stat_top": _stat(top_score, "top relevance score"),
         "stat_sources": _stat("%d/%d" % (ok_sources, len(status) or 4), "sources healthy"),
@@ -185,7 +187,7 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-si
 
   <div class="stats">$stat_items$stat_top$stat_sources$stat_month</div>
 
-  <div class="headline"><div class="eyebrow">Headline</div><p>$headline</p></div>
+  $headline_html
 
   <div class="card">
     <h2>Content pillar mix</h2>

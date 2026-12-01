@@ -52,8 +52,7 @@ def cmd_weekly(cfg, store, llm, args) -> None:
         summary = build_summary(llm, rows)
     except Exception as e:  # the AI summary is a nice-to-have; raw trends must still reach the Sheet
         log.warning("build_summary failed, writing the Sheet without an AI headline: %s", e)
-        summary = {"headline": "AI summary unavailable this week (Gemini was briefly overloaded). Trends below are still current.",
-                  "top_trends": [], "actions": [], "watch_out": ""}
+        summary = {"headline": "", "top_trends": [], "actions": [], "watch_out": ""}
     by_id = {r["id"]: r for r in rows}
     label = week_label(today)
     status = (store.get_kv("last_collect_status") or {}).get("status")
@@ -74,7 +73,9 @@ def cmd_weekly(cfg, store, llm, args) -> None:
     sheets.write_tab(sid, "Summary", summary_rows(summary, by_id, label, status), header=False)
     sheets.write_tab(sid, "Trends", trends_rows(rows))
     sheets.write_tab(sid, "Ideas", ideas_rows(rows))
-    sheets.append_rows(sid, "Archive", [[label, summary["headline"]]])
+    if store.get_kv("last_archived_week") != label:  # retried runs for the same week must not duplicate the row
+        sheets.append_rows(sid, "Archive", [[label, summary["headline"]]])
+        store.set_kv("last_archived_week", label)
     store.set_kv("latest_summary", {"week": label, "summary": summary, "sheet_url": url})
 
     text, html = email_bodies(summary, by_id, url, usage, status)
