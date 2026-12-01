@@ -124,17 +124,11 @@ TEMPLATE = """<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#efe9e2; --surface:#ffffff; --surface-2:#e4dcd1; --line:#d9cfc2;
-  --ink:#332c26; --ink-muted:#756a5f; --accent:#9c6b7a;
-  --edu:#4c6b8a; --sol:#b07d3a; --cul:#8b5a7c;
-  --good:#4c7a5b; --warn:#b38a2e; --bad:#b0473f;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#211d1a; --surface:#2b2621; --surface-2:#363028; --line:#453d34;
-    --ink:#ece6dd; --ink-muted:#a89c8d; --accent:#c98fa0;
-    --edu:#7fa3c9; --sol:#d9a257; --cul:#c98fbe;
-    --good:#7fb894; --warn:#dcb45e; --bad:#d97a6c; color-scheme: dark; }
+  --bg:#1c1917; --surface:#262220; --surface-2:#332e2b; --line:#453d38;
+  --ink:#ece6dd; --ink-muted:#a89c8d; --accent:#d394a8;
+  --edu:#7fa3c9; --sol:#d9a257; --cul:#d394a8;
+  --good:#7fb894; --warn:#dcb45e; --bad:#d97a6c;
+  color-scheme: dark;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);margin:0;font-family:'Inter',system-ui,sans-serif;padding:0 16px}
