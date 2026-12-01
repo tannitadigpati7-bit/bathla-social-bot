@@ -70,7 +70,8 @@ def cmd_weekly(cfg, store, llm, args) -> None:
     creds = credentials()
     sheets = Sheets(creds, store, cfg)
     sid, url = sheets.ensure_workbook()
-    sheets.write_tab(sid, "Summary", summary_rows(summary, by_id, label, status), header=False)
+    rows, bold_rows = summary_rows(summary, by_id, label, status)
+    sheets.write_tab(sid, "Summary", rows, header=False, bold_rows=bold_rows)
     sheets.write_tab(sid, "Trends", trends_rows(rows))
     if store.get_kv("last_archived_week") != label:  # retried runs for the same week must not duplicate the row
         sheets.append_rows(sid, "Archive", [[label, summary["headline"]]])

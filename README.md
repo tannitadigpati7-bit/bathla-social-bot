@@ -4,13 +4,13 @@ Collects social and search trends every day, rates them for Bathla, emails a wee
 with a shared Google Sheet, and drafts a monthly content plan for approval. Nothing posts by itself.
 
 ```
-daily   collect (X, Google Trends, YouTube, idea scout) -> Claude rates each item -> Supabase
-weekly  summary -> Google Sheet (Summary, Trends, Ideas, Archive) -> reply in the same email thread
+daily   collect (X, Meta, Google Trends, YouTube) -> Gemini rates each item -> Supabase
+weekly  summary -> Google Sheet (Summary, Trends, Content plan, Archive) -> reply in the same email thread
 monthly plan for next month (70/20/10 pillars) -> "Content plan" tab -> email to the approver
 ```
 
-Instagram hashtags and competitor tracking are phase 2, after Meta approves the app.
-The "Competitors" and "Our performance" tabs say so until then.
+Instagram and X data are phase 2, pending a Meta app review / paid X API key.
+The live dashboard (GitHub Pages) shows each source's connection status.
 
 ## Set up (about 30 minutes)
 

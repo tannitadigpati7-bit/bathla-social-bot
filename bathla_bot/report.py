@@ -40,17 +40,53 @@ def build_summary(llm, items: list[dict]) -> dict:
 
 
 # ---------- Sheet rows ----------
-def summary_rows(summary: dict, by_id: dict, label: str, status: dict | None) -> list[list]:
-    rows = [["Week", label], ["Headline", summary["headline"]], [], ["Top trends", "Why it matters", "Source"]]
+def summary_rows(summary: dict, by_id: dict, label: str, status: dict | None) -> tuple[list[list], list[int]]:
+    """Returns (rows, bold_row_indices). Each section is a bold title + a plain-English
+    note of what it means, so anyone opening the Sheet cold can follow it without context."""
+    rows: list[list] = []
+    bold: list[int] = []
+
+    def section(title: str, note: str) -> None:
+        bold.append(len(rows))
+        rows.append([title])
+        rows.append([note])
+
+    section("WEEK", "The 7-day period this report covers.")
+    rows.append([label])
+    rows.append([])
+
+    section("HEADLINE", "The single biggest takeaway from this week's data.")
+    rows.append([summary["headline"] or "(No AI headline this week - see Top trends below for the raw data.)"])
+    rows.append([])
+
+    section("TOP TRENDS", "What's trending that's relevant to Bathla, and why it matters.")
+    rows.append(["Trend", "Why it matters", "Source link"])
     for t in summary["top_trends"]:
         it = by_id[t["item_id"]]
         rows.append([it["title"], t.get("why", ""), it["url"]])
-    rows += [[], ["Do next week"]] + [["- " + a] for a in summary["actions"]]
+    if not summary["top_trends"]:
+        rows.append(["(Nothing scored high enough to report this week.)"])
+    rows.append([])
+
+    section("DO NEXT WEEK", "Specific actions for the team based on the above.")
+    for a in summary["actions"]:
+        rows.append(["- " + a])
+    if not summary["actions"]:
+        rows.append(["(No actions this week.)"])
+
     if summary["watch_out"]:
-        rows += [[], ["Watch out", summary["watch_out"]]]
+        rows.append([])
+        section("WATCH OUT", "A risk or caveat to keep in mind.")
+        rows.append([summary["watch_out"]])
+
     if status:
-        rows += [[], ["Sources this week"]] + [[k, v] for k, v in status.items()]
-    return rows
+        rows.append([])
+        section("DATA SOURCES THIS WEEK", "'ok' means it worked. Anything else needs a key or an approval - see below.")
+        rows.append(["Source", "Status"])
+        for k, v in status.items():
+            rows.append([k, v])
+
+    return rows, bold
 
 
 def trends_rows(items: list[dict]) -> list[list]:

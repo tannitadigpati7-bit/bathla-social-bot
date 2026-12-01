@@ -4,12 +4,13 @@ import logging
 
 log = logging.getLogger("bathla_bot")
 
-TABS = ["Summary", "Trends", "Competitors", "Our performance", "Content plan", "Archive"]
+TABS = ["Summary", "Trends", "Content plan", "Archive"]
 PLACEHOLDERS = {
-    "Competitors": [["Competitor tracking starts after Meta approves the Instagram data access."]],
-    "Our performance": [["Reach, saves, shares and follower growth appear here once Instagram insights are connected."]],
     "Archive": [["Week", "Headline"]],
 }
+# Tabs from earlier iterations that a previously-created spreadsheet may still have.
+# Pruned automatically so an existing Sheet converges to TABS without a manual cleanup script.
+RETIRED_TABS = ["Ideas", "Competitors", "Our performance"]
 
 
 def clean(rows: list[list]) -> list[list]:
@@ -32,6 +33,7 @@ class Sheets:
     def ensure_workbook(self) -> tuple[str, str]:
         known = self.store.get_kv("sheet")
         if known:
+            self._prune_retired_tabs(known["id"])
             return known["id"], known["url"]
         body = {"properties": {"title": "Bathla social media tracker"},
                 "sheets": [{"properties": {"title": t}} for t in TABS]}
@@ -42,6 +44,12 @@ class Sheets:
         self._share(sid)
         self.store.set_kv("sheet", {"id": sid, "url": url})
         return sid, url
+
+    def _prune_retired_tabs(self, sid: str) -> None:
+        ids = self._sheet_ids(sid)
+        reqs = [{"deleteSheet": {"sheetId": ids[t]}} for t in RETIRED_TABS if t in ids]
+        if reqs:
+            self.svc.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": reqs}).execute()
 
     def _share(self, sid: str) -> None:
         domain = (self.cfg.get("sharing", {}) or {}).get("domain")
@@ -63,7 +71,8 @@ class Sheets:
         self.svc.spreadsheets().values().update(spreadsheetId=sid, range="%s!A1" % tab, valueInputOption="RAW",
                                                 body={"values": clean(rows)}).execute()
 
-    def write_tab(self, sid: str, tab: str, rows: list[list], header: bool = True) -> None:
+    def write_tab(self, sid: str, tab: str, rows: list[list], header: bool = True,
+                  bold_rows: list[int] | None = None) -> None:
         self._write(sid, tab, rows)
         tab_id = self._sheet_ids(sid).get(tab)
         if tab_id is None:
@@ -83,6 +92,11 @@ class Sheets:
                 {"updateSheetProperties": {"properties": {"sheetId": tab_id, "gridProperties": {"frozenRowCount": 1}},
                                            "fields": "gridProperties.frozenRowCount"}},
             ]
+        for r in bold_rows or []:
+            reqs.append({"repeatCell": {"range": {"sheetId": tab_id, "startRowIndex": r, "endRowIndex": r + 1},
+                                        "cell": {"userEnteredFormat": {"textFormat": {"bold": True}, "backgroundColor":
+                                                 {"red": 0.90, "green": 0.93, "blue": 0.98}}},
+                                        "fields": "userEnteredFormat(textFormat.bold,backgroundColor)"}})
         self.svc.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": reqs}).execute()
 
     def append_rows(self, sid: str, tab: str, rows: list[list]) -> None:
