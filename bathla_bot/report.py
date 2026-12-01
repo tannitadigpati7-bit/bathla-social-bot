@@ -59,12 +59,6 @@ def trends_rows(items: list[dict]) -> list[list]:
                      for i in items]
 
 
-def ideas_rows(items: list[dict]) -> list[list]:
-    head = ["Score", "Idea", "What is different", "How Bathla could adapt it", "Source link"]
-    return [head] + [[i["relevance"], i["title"], i["summary"], i["action"], i["url"]]
-                     for i in items if i["source"] == "idea_scout"]
-
-
 # ---------- Email ----------
 def email_bodies(summary: dict, by_id: dict, sheet_url: str, usage: dict | None, status: dict | None) -> tuple[str, str]:
     esc = html.escape

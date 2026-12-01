@@ -4,7 +4,7 @@ import logging
 
 log = logging.getLogger("bathla_bot")
 
-TABS = ["Summary", "Trends", "Ideas", "Competitors", "Our performance", "Content plan", "Archive"]
+TABS = ["Summary", "Trends", "Competitors", "Our performance", "Content plan", "Archive"]
 PLACEHOLDERS = {
     "Competitors": [["Competitor tracking starts after Meta approves the Instagram data access."]],
     "Our performance": [["Reach, saves, shares and follower growth appear here once Instagram insights are connected."]],

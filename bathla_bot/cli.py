@@ -42,7 +42,7 @@ def cmd_daily(cfg, store, llm, args) -> None:
 
 
 def cmd_weekly(cfg, store, llm, args) -> None:
-    from .report import (build_summary, email_bodies, ideas_rows, summary_rows, trends_rows, week_label)
+    from .report import build_summary, email_bodies, summary_rows, trends_rows, week_label
 
     today = dt.date.today()
     since = (today - dt.timedelta(days=6)).isoformat()
@@ -72,7 +72,6 @@ def cmd_weekly(cfg, store, llm, args) -> None:
     sid, url = sheets.ensure_workbook()
     sheets.write_tab(sid, "Summary", summary_rows(summary, by_id, label, status), header=False)
     sheets.write_tab(sid, "Trends", trends_rows(rows))
-    sheets.write_tab(sid, "Ideas", ideas_rows(rows))
     if store.get_kv("last_archived_week") != label:  # retried runs for the same week must not duplicate the row
         sheets.append_rows(sid, "Archive", [[label, summary["headline"]]])
         store.set_kv("last_archived_week", label)
