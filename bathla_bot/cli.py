@@ -48,7 +48,12 @@ def cmd_weekly(cfg, store, llm, args) -> None:
     since = (today - dt.timedelta(days=6)).isoformat()
     min_rel = int(cfg.get("scoring", {}).get("min_relevance_for_report", 50))
     rows = store.items_since(since, min_relevance=min_rel, limit=200)
-    summary = build_summary(llm, rows)
+    try:
+        summary = build_summary(llm, rows)
+    except Exception as e:  # the AI summary is a nice-to-have; raw trends must still reach the Sheet
+        log.warning("build_summary failed, writing the Sheet without an AI headline: %s", e)
+        summary = {"headline": "AI summary unavailable this week (%s). Trends below are still current." % e,
+                  "top_trends": [], "actions": [], "watch_out": ""}
     by_id = {r["id"]: r for r in rows}
     label = week_label(today)
     status = (store.get_kv("last_collect_status") or {}).get("status")
