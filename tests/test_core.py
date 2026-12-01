@@ -1,12 +1,11 @@
 import base64
 import datetime as dt
 import email
-import json
 
 import pytest
 
 from bathla_bot import planner, report, scorer
-from bathla_bot.collectors import idea_scout, x_trends, youtube
+from bathla_bot.collectors import meta, x_trends, youtube
 from bathla_bot.config import load_config
 from bathla_bot.gmail import build_raw, thread_headers
 from bathla_bot.llm import parse_json
@@ -28,9 +27,6 @@ class FakeLLM:
         if isinstance(self.json_reply, Exception):
             raise self.json_reply
         return self.json_reply
-
-    def search_call(self, system, user, max_uses, model=None, max_tokens=0):
-        return self.search_text, self.urls
 
 
 @pytest.fixture
@@ -95,24 +91,13 @@ def test_scorer_survives_a_failed_batch(cfg):
     assert scored == 0 and all(i.relevance is None for i in items)
 
 
-# ---------- idea scout ----------
-def test_idea_scout_drops_urls_not_in_real_results(cfg):
-    reply = json.dumps([
-        {"title": "Real", "url": "https://real.example/a", "why_different": "w", "adapt": "a"},
-        {"title": "Invented", "url": "https://made-up.example/x", "why_different": "w", "adapt": "a"},
-        {"title": "", "url": "https://real.example/a"},
-    ])
-    items = idea_scout.collect(cfg, FakeLLM(search_text=reply, urls={"https://real.example/a"}))
-    assert [i.title for i in items] == ["Real"]
-    assert items[0].action == "a"
-
-
-def test_idea_scout_bad_json_is_skipped_not_fatal(cfg):
-    with pytest.raises(SourceUnavailable):
-        idea_scout.collect(cfg, FakeLLM(search_text="sorry, no json"))
-
-
 # ---------- collectors ----------
+def test_meta_not_connected():
+    with pytest.raises(SourceUnavailable):
+        meta.collect({})
+
+
+
 def test_x_requires_token(cfg, monkeypatch):
     monkeypatch.delenv("X_BEARER_TOKEN", raising=False)
     with pytest.raises(SourceUnavailable):

@@ -42,12 +42,6 @@ youtube:
     - "creative ladder ideas"
   max_results_per_query: 8
 
-idea_scout:
-  max_web_searches: 6        # hard cap per run (cost control)
-  focus: >
-    Creative or unexpected content about ladders, home organisation, DIY, storage and everyday home life,
-    from any brand or creator in any industry, not only ladder competitors.
-
 planning:
   post_days: [Mon, Wed, Fri, Sat]
   formats: [reel, carousel, static, story]

@@ -66,22 +66,3 @@ class LLM:
             config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens)))
         self._track(resp)
         return parse_json(resp.text or "")
-
-    def search_call(self, system: str, user: str, max_uses: int, model: str | None = None,
-                    max_tokens: int = 4000) -> tuple[str, set[str]]:
-        """Run a request with Gemini's Google Search grounding tool. Returns (text, set of URLs it really returned)."""
-        from google.genai import types
-
-        resp = _with_retry(lambda: self.client.models.generate_content(
-            model=model or self.smart, contents=user,
-            config=types.GenerateContentConfig(
-                system_instruction=system, max_output_tokens=max_tokens,
-                tools=[types.Tool(google_search=types.GoogleSearch())])))
-        self._track(resp, searched=True)
-        urls: set[str] = set()
-        meta = getattr(resp.candidates[0], "grounding_metadata", None) if resp.candidates else None
-        for chunk in getattr(meta, "grounding_chunks", None) or []:
-            web = getattr(chunk, "web", None)
-            if web and getattr(web, "uri", None):
-                urls.add(web.uri)
-        return resp.text or "", urls

@@ -12,13 +12,13 @@ def run_collectors(cfg: dict, llm) -> tuple[list[Item], dict[str, str]]:
 
     Returns (items, status) where status maps source name to 'ok: N items' or the reason it was skipped.
     """
-    from . import google_trends, idea_scout, x_trends, youtube
+    from . import google_trends, meta, x_trends, youtube
 
     plan = [
         ("x", lambda: x_trends.collect(cfg)),
+        ("meta", lambda: meta.collect(cfg)),
         ("google_trends", lambda: google_trends.collect(cfg)),
         ("youtube", lambda: youtube.collect(cfg)),
-        ("idea_scout", lambda: idea_scout.collect(cfg, llm)),
     ]
     items: list[Item] = []
     status: dict[str, str] = {}
