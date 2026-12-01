@@ -4,7 +4,7 @@ import email
 
 import pytest
 
-from bathla_bot import planner, report, scorer
+from bathla_bot import dashboard, planner, report, scorer
 from bathla_bot.collectors import meta, x_trends, youtube
 from bathla_bot.config import load_config
 from bathla_bot.gmail import build_raw, thread_headers
@@ -243,6 +243,20 @@ def test_build_raw_sets_headers_and_both_bodies():
     msg = email.message_from_bytes(base64.urlsafe_b64decode(raw))
     assert msg["To"] == "boss@example.com" and msg["In-Reply-To"] == "<b@x>" and msg["References"] == "<a@x> <b@x>"
     assert {p.get_content_type() for p in msg.walk()} >= {"text/plain", "text/html"}
+
+
+# ---------- dashboard ----------
+def test_dashboard_renders_with_no_data(cfg, store):
+    html = dashboard.render(store, cfg)
+    assert "<html" in html and "</html>" in html
+
+
+def test_dashboard_escapes_scraped_text(cfg, store):
+    item = Item(source="youtube", title="<script>alert(1)</script>", url="https://y.example/x",
+               relevance=90, pillar="education", action="a", reason="r")
+    store.upsert_items([item.to_row()])
+    html = dashboard.render(store, cfg)
+    assert "<script>alert" not in html
 
 
 # ---------- sheets ----------

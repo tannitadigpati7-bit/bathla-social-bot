@@ -75,6 +75,7 @@ def cmd_weekly(cfg, store, llm, args) -> None:
     sheets.write_tab(sid, "Trends", trends_rows(rows))
     sheets.write_tab(sid, "Ideas", ideas_rows(rows))
     sheets.append_rows(sid, "Archive", [[label, summary["headline"]]])
+    store.set_kv("latest_summary", {"week": label, "summary": summary, "sheet_url": url})
 
     text, html = email_bodies(summary, by_id, url, usage, status)
     base = "%s - %s" % (cfg.get("email", {}).get("weekly_subject", "Weekly report"), today.strftime("%B %Y"))
@@ -119,23 +120,38 @@ def cmd_monthly(cfg, store, llm, args) -> None:
                                    "Content plan ready for approval: %s" % label, text)
 
 
+def cmd_dashboard(cfg, store, llm, args) -> None:
+    from .dashboard import render
+
+    html = render(store, cfg)
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write(html)
+    log.info("Wrote dashboard to %s", args.out)
+
+
 def main(argv: list[str] | None = None) -> int:
     load_dotenv_if_present()
     p = argparse.ArgumentParser(prog="bathla_bot")
-    p.add_argument("command", choices=["daily", "weekly", "monthly"])
+    p.add_argument("command", choices=["daily", "weekly", "monthly", "dashboard"])
     p.add_argument("--dry-run", action="store_true", help="Print results. Write nothing, send nothing.")
     p.add_argument("--month", default="next", help="monthly only: YYYY-MM or 'next'")
+    p.add_argument("--out", default="docs/index.html", help="dashboard only: output HTML path")
     p.add_argument("--config", default=None)
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     cfg = load_config(args.config)
     store = get_store()
+
+    if args.command == "dashboard":  # reads the store only, no AI key needed
+        cmd_dashboard(cfg, store, None, args)
+        return 0
+
     from .llm import LLM
 
     try:
         llm = LLM()
-    except RuntimeError as e:  # e.g. ANTHROPIC_API_KEY missing
+    except RuntimeError as e:  # e.g. GEMINI_API_KEY missing
         print("Setup problem: %s" % e, file=sys.stderr)
         return 2
     try:

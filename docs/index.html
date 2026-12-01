@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bathla Social Trends</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#efe9e2; --surface:#ffffff; --surface-2:#e4dcd1; --line:#d9cfc2;
+  --ink:#332c26; --ink-muted:#756a5f; --accent:#9c6b7a;
+  --edu:#4c6b8a; --sol:#b07d3a; --cul:#8b5a7c;
+  --good:#4c7a5b; --warn:#b38a2e; --bad:#b0473f;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#211d1a; --surface:#2b2621; --surface-2:#363028; --line:#453d34;
+    --ink:#ece6dd; --ink-muted:#a89c8d; --accent:#c98fa0;
+    --edu:#7fa3c9; --sol:#d9a257; --cul:#c98fbe;
+    --good:#7fb894; --warn:#dcb45e; --bad:#d97a6c; color-scheme: dark; }
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;font-family:'Inter',system-ui,sans-serif;padding:0 16px}
+h1,h2{font-family:'Space Grotesk',system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:32px 0 56px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+h1{font-size:clamp(1.6rem,3.6vw,2.3rem);margin:2px 0 4px}
+.sub{color:var(--ink-muted);font-size:.92rem;margin:0 0 28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:28px}
+.stat{background:var(--surface);padding:18px}
+.stat .n{font-family:'Space Grotesk',sans-serif;font-size:1.9rem}
+.stat .l{font-size:.78rem;color:var(--ink-muted);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:22px}
+.card h2{font-size:1.02rem;margin:0 0 4px}
+.card .hint{color:var(--ink-muted);font-size:.85rem;margin:0 0 16px}
+.headline{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:18px 22px;margin-bottom:22px}
+.headline p{margin:6px 0 0;font-size:1.05rem;line-height:1.5}
+.prow{display:grid;grid-template-columns:90px 1fr 110px;gap:12px;align-items:center;margin-bottom:10px}
+.pname{font-size:.85rem;color:var(--ink-muted)}
+.ptrack{position:relative;height:10px;background:var(--surface-2);border-radius:999px}
+.pfill{height:100%;border-radius:999px}
+.ptarget{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink-muted);opacity:.6}
+.pval{font-size:.82rem;color:var(--ink-muted);text-align:right}
+.trend{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.trend:first-of-type{border-top:none}
+.score{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;text-align:center;align-self:start;background:var(--surface-2);border-radius:10px;padding:6px 0}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.pill{font-size:.72rem;padding:2px 9px;border-radius:999px;color:#fff;text-transform:capitalize}
+.src{font-size:.75rem;color:var(--ink-muted)}
+.ttitle{font-weight:600;margin:0 0 4px}
+.tidea{font-size:.88rem;margin:0 0 3px}
+.twhy{font-size:.82rem;color:var(--ink-muted);margin:0}
+.tlink{font-size:.78rem;color:var(--accent);text-decoration:none}
+.actions{margin:0;padding-left:1.1em}
+.actions li{margin-bottom:8px;line-height:1.5}
+.watch{background:var(--surface-2);border-radius:10px;padding:12px 16px;font-size:.85rem;color:var(--ink-muted);margin-top:14px}
+.srcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.srow{display:flex;gap:10px;padding:10px 12px;background:var(--surface-2);border-radius:10px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px}
+.srow .name{font-weight:600;font-size:.85rem;text-transform:capitalize}
+.srow .msg{font-size:.76rem;color:var(--ink-muted)}
+.calgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.calcard{background:var(--surface-2);border-radius:10px;padding:12px 14px}
+.caldate{font-size:.74rem;color:var(--ink-muted);text-transform:uppercase}
+.calhook{font-weight:600;font-size:.88rem;margin:4px 0}
+.calmeta{font-size:.75rem;color:var(--ink-muted)}
+.empty{color:var(--ink-muted);font-size:.88rem;font-style:italic}
+footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:.78rem;color:var(--ink-muted)}
+</style></head>
+<body><div class="wrap">
+  <div class="eyebrow">Bathla Aluminium &middot; Social Trends Bot</div>
+  <h1>This week's trend read</h1>
+  <p class="sub">Week of <b>this week</b> &middot; live from the bot's real runs &middot; last generated 01 Dec 2026, 11:43</p>
+
+  <div class="stats"><div class="stat"><div class="n"></div><div class="l">items this week</div></div><div class="stat"><div class="n"></div><div class="l">top relevance score</div></div><div class="stat"><div class="n">0/4</div><div class="l">sources healthy</div></div><div class="stat"><div class="n">-</div><div class="l">content plan month</div></div></div>
+
+  <div class="headline"><div class="eyebrow">Headline</div><p>No summary yet - the weekly job hasn&#x27;t run successfully this week.</p></div>
+
+  <div class="card">
+    <h2>Content pillar mix</h2>
+    <p class="hint">Target is 70/20/10 (Education/Solution/Culture). Tick marks show the target.</p>
+    <div class="prow"><div class="pname">Education</div><div class="ptrack"><div class="pfill" style="width:0%;background:var(--edu)"></div><div class="ptarget" style="left:70%"></div></div><div class="pval">0 items &middot; 0%</div></div><div class="prow"><div class="pname">Solution</div><div class="ptrack"><div class="pfill" style="width:0%;background:var(--sol)"></div><div class="ptarget" style="left:20%"></div></div><div class="pval">0 items &middot; 0%</div></div><div class="prow"><div class="pname">Culture</div><div class="ptrack"><div class="pfill" style="width:0%;background:var(--cul)"></div><div class="ptarget" style="left:10%"></div></div><div class="pval">0 items &middot; 0%</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Top trends, ranked by relevance</h2>
+    <p class="hint">Each item is scored 0-100 by Gemini against Bathla's brand, voice and content pillars.</p>
+    <p class="empty">No scored trends this week yet.</p>
+  </div>
+
+  <div class="card">
+    <h2>Do next week</h2>
+    <ul class="actions"><li>No actions yet.</li></ul>
+    
+  </div>
+
+  <div class="card">
+    <h2>Content plan</h2>
+    <div class="calgrid"><p class="empty">No content plan generated yet this month.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Source health this run</h2>
+    <div class="srcgrid"><p class="empty">No run yet.</p></div>
+    
+  </div>
+
+  <footer>Auto-generated from the bot's real data after every run. Not a mockup.</footer>
+</div></body></html>
